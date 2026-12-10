@@ -1,0 +1,6 @@
+pandas
+pyarrow
+numpy
+matplotlib
+openpyxl
+reportlab

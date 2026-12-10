@@ -1,0 +1,437 @@
+{
+  "scope": "PO items created 1 Jan - 31 Dec 2018 (BPI Challenge 2019 event log)",
+  "baseline": {
+    "items": 251352,
+    "purchase_orders": 76316,
+    "vendors": 1955,
+    "companies": 4,
+    "spend_eur": 994402033.0,
+    "events": 1594462,
+    "variants": 11962,
+    "automation_rate": 0.13062945134727094,
+    "manual_events": 1039389,
+    "clean_case_rate": 0.6435636080078934,
+    "rework_case_rate": 0.1795131926541265,
+    "rework_touches": 64113,
+    "rework_touches_per_100": 25.50725675546644,
+    "payment_block_case_rate": 0.22215458798816004,
+    "payment_block_removals": 57136,
+    "payment_block_removals_manual": 41694,
+    "invoices_recorded": 228662,
+    "invoices_recorded_manual": 219190,
+    "maverick_items": 3529,
+    "maverick_rate": 0.01404007129443967,
+    "maverick_spend_eur": 48860072.0,
+    "median_throughput_days": 76.97013888888888,
+    "pct_pb_invoice_before_gr": 0.2842278694102688,
+    "invoice_automation_rate": 0.04142358590408546,
+    "paid_spend": 728179561.0,
+    "paid_items": 183154,
+    "on_time_rate_count": 0.4559878572130557,
+    "late_rate_count": 0.5440121427869443,
+    "late_rate_value": 0.6352494326601952,
+    "early_rate_count": 0.3792054773578519,
+    "early_rate_value": 0.27918850499018605,
+    "discount_window_capture_value": 0.009322225400940635,
+    "early_value_days": 3852962432.098612,
+    "late_value_days": 10682858342.024303,
+    "avg_pay_days_after_window_vw": 68.31920264583448,
+    "median_pay_days": 63.58958333333333
+  },
+  "levers": [
+    {
+      "key": "rework",
+      "name": "Reduce PO rework (price/qty changes, cancellations)",
+      "conservative": 128226.0,
+      "base": 307742.4,
+      "optimistic": 634718.7000000001
+    },
+    {
+      "key": "payment_blocks",
+      "name": "Auto-release payment blocks within tolerance",
+      "conservative": 100065.59999999999,
+      "base": 250164.0,
+      "optimistic": 525344.4
+    },
+    {
+      "key": "invoice_automation",
+      "name": "Automate manual invoice recording",
+      "conservative": 526056.0,
+      "base": 1315140.0,
+      "optimistic": 2761794.0
+    },
+    {
+      "key": "maverick",
+      "name": "Stop after-the-fact (maverick) purchasing",
+      "conservative": 439740.648,
+      "base": 1221501.8,
+      "optimistic": 2736164.032
+    },
+    {
+      "key": "discounts",
+      "name": "Capture early-payment discounts",
+      "conservative": 39619.54071478633,
+      "base": 363005.6082334849,
+      "optimistic": 623345.2350156613
+    },
+    {
+      "key": "working_capital",
+      "name": "Pay on due date, not early (working capital)",
+      "conservative": 401130.33539656777,
+      "base": 532025.4974733425,
+      "optimistic": 610140.3522610952
+    },
+    {
+      "key": "late_payments",
+      "name": "Eliminate late payments",
+      "conservative": 29268.10504664193,
+      "base": 102438.36766324675,
+      "optimistic": 248778.8928964564
+    }
+  ],
+  "totals": {
+    "conservative": 1664106.2291579961,
+    "base": 4092017.673370074,
+    "optimistic": 8140285.612173214
+  },
+  "one_time_cash_release": {
+    "conservative": 5014129.192457097,
+    "base": 6650318.718416781,
+    "optimistic": 7626754.40326369
+  },
+  "tornado": [
+    {
+      "driver": "Cost per manual P2P touch (EUR)",
+      "low": 3467668.873370074,
+      "high": 5028540.873370075,
+      "swing": 1560872.0000000005
+    },
+    {
+      "driver": "Price premium on after-the-fact (maverick) spend",
+      "low": 3603416.953370074,
+      "high": 4824918.753370075,
+      "swing": 1221501.8000000007
+    },
+    {
+      "driver": "Share of manually recorded invoices that can be automated",
+      "low": 3565961.673370074,
+      "high": 4618073.6733700745,
+      "swing": 1052112.0000000005
+    },
+    {
+      "driver": "Share of maverick spend that can be steered to compliant POs",
+      "low": 3603416.953370074,
+      "high": 4580618.393370074,
+      "swing": 977201.4400000004
+    },
+    {
+      "driver": "Share of spend with an early-payment discount on offer",
+      "low": 3940071.8413351844,
+      "high": 4243963.505404964,
+      "swing": 303891.6640697797
+    },
+    {
+      "driver": "Share of early payments that can be shifted to the due date",
+      "low": 3940010.3883776907,
+      "high": 4206023.137114362,
+      "swing": 266012.7487366712
+    },
+    {
+      "driver": "Early-payment discount (% of invoice)",
+      "low": 3840548.954020074,
+      "high": 4092017.673370074,
+      "swing": 251468.7193499999
+    },
+    {
+      "driver": "Achievable reduction in PO rework",
+      "low": 3976614.2733700736,
+      "high": 4207421.073370074,
+      "swing": 230806.80000000028
+    },
+    {
+      "driver": "Achievable reduction in manual payment-block removals",
+      "low": 3991952.073370074,
+      "high": 4192083.2733700736,
+      "swing": 200131.19999999972
+    },
+    {
+      "driver": "Share of late-payment interest suppliers actually claim / price in",
+      "low": 4030554.6527721263,
+      "high": 4194456.041033321,
+      "swing": 163901.3882611948
+    },
+    {
+      "driver": "Target capture rate of eligible discounts",
+      "low": 3986901.9098161617,
+      "high": 4144575.55514703,
+      "swing": 157673.6453308682
+    },
+    {
+      "driver": "Achievable reduction in late payments",
+      "low": 4062749.5683234325,
+      "high": 4113968.7521550558,
+      "swing": 51219.18383162329
+    }
+  ],
+  "terms_sensitivity": [
+    {
+      "terms_days": 30,
+      "late_rate_value": 0.900469116572746,
+      "early_rate_value": 0.0808169895886435,
+      "working_capital": 49712.41341039725,
+      "late_payments": 270127.635950624,
+      "one_time_cash_release": 621405.1676299656,
+      "total": 3777393.8575945063
+    },
+    {
+      "terms_days": 45,
+      "late_rate_value": 0.8085578757407611,
+      "early_rate_value": 0.14799920757457238,
+      "working_capital": 216813.87825386305,
+      "late_payments": 179793.9102483971,
+      "one_time_cash_release": 2710173.478173288,
+      "total": 3854161.596735745
+    },
+    {
+      "terms_days": 60,
+      "late_rate_value": 0.6352494326601952,
+      "early_rate_value": 0.27918850499018605,
+      "working_capital": 532025.4974733425,
+      "late_payments": 102438.36766324675,
+      "one_time_cash_release": 6650318.718416781,
+      "total": 4092017.673370074
+    },
+    {
+      "terms_days": 90,
+      "late_rate_value": 0.14169683485527,
+      "early_rate_value": 0.8106531487774071,
+      "working_capital": 2156816.4247444933,
+      "late_payments": 23740.69064890887,
+      "one_time_cash_release": 26960205.309306163,
+      "total": 5638110.923626888
+    }
+  ],
+  "business_case": {
+    "flows": [
+      {
+        "year": 1,
+        "benefit": 2046008.836685037,
+        "run_cost": 350000,
+        "net": 1696008.836685037,
+        "cumulative": 1096008.836685037
+      },
+      {
+        "year": 2,
+        "benefit": 3478215.022364563,
+        "run_cost": 350000,
+        "net": 3128215.022364563,
+        "cumulative": 4224223.8590496
+      },
+      {
+        "year": 3,
+        "benefit": 4092017.673370074,
+        "run_cost": 350000,
+        "net": 3742017.673370074,
+        "cumulative": 7966241.532419674
+      }
+    ],
+    "npv_3y": 6622853.004998943,
+    "roi_3y": 4.828025171163439,
+    "payback_months": 4.2,
+    "one_time_cost_eur": 600000,
+    "annual_run_cost_eur": 350000,
+    "discount_rate": 0.08,
+    "ramp_up": [
+      0.5,
+      0.85,
+      1.0
+    ],
+    "by_scenario": {
+      "conservative": {
+        "npv_3y": 1802154.2228461578,
+        "roi_3y": 1.3700906900129037,
+        "payback_months": 13.3
+      },
+      "base": {
+        "npv_3y": 6622853.004998943,
+        "roi_3y": 4.828025171163439,
+        "payback_months": 4.2
+      },
+      "optimistic": {
+        "npv_3y": 14660823.405006573,
+        "roi_3y": 10.593740114307304,
+        "payback_months": 1.9
+      }
+    }
+  },
+  "assumptions": {
+    "cost_per_manual_touch_eur": {
+      "conservative": 8.0,
+      "base": 12.0,
+      "optimistic": 18.0,
+      "label": "Cost per manual P2P touch (EUR)",
+      "rationale": "~10-15 min of buyer / AP clerk time at a fully loaded EUR 50-70/h."
+    },
+    "rework_reduction": {
+      "conservative": 0.25,
+      "base": 0.4,
+      "optimistic": 0.55,
+      "label": "Achievable reduction in PO rework",
+      "rationale": "Root-cause fixes (master data, catalog prices, vendor confirmations) remove a share, not all, of changes."
+    },
+    "payment_block_reduction": {
+      "conservative": 0.3,
+      "base": 0.5,
+      "optimistic": 0.7,
+      "label": "Achievable reduction in manual payment-block removals",
+      "rationale": "73% of block removals are done by hand; rule-based auto-release (on GR posting or within price/qty tolerance) removes part of that work."
+    },
+    "invoice_automation_share": {
+      "conservative": 0.3,
+      "base": 0.5,
+      "optimistic": 0.7,
+      "label": "Share of manually recorded invoices that can be automated",
+      "rationale": "E-invoicing / OCR + auto-posting for PO-backed invoices with a clean 3-way match."
+    },
+    "maverick_price_leakage": {
+      "conservative": 0.03,
+      "base": 0.05,
+      "optimistic": 0.08,
+      "label": "Price premium on after-the-fact (maverick) spend",
+      "rationale": "Spend committed before a PO exists bypasses negotiated terms; leakage commonly estimated at several % of that spend."
+    },
+    "maverick_preventable_share": {
+      "conservative": 0.3,
+      "base": 0.5,
+      "optimistic": 0.7,
+      "label": "Share of maverick spend that can be steered to compliant POs",
+      "rationale": "Some after-the-fact POs are legitimate (emergencies, utilities)."
+    },
+    "discount_eligible_spend_share": {
+      "conservative": 0.05,
+      "base": 0.1,
+      "optimistic": 0.15,
+      "label": "Share of spend with an early-payment discount on offer",
+      "rationale": "The log has no payment terms; assume a minority of suppliers offer e.g. 2/10 net 60."
+    },
+    "discount_rate": {
+      "conservative": 0.015,
+      "base": 0.02,
+      "optimistic": 0.02,
+      "label": "Early-payment discount (% of invoice)",
+      "rationale": "Typical '2/10' style discount."
+    },
+    "discount_window_days": {
+      "conservative": 10,
+      "base": 10,
+      "optimistic": 10,
+      "label": "Discount window (days from invoice date)",
+      "rationale": "'2/10' terms."
+    },
+    "discount_target_capture": {
+      "conservative": 0.5,
+      "base": 0.7,
+      "optimistic": 0.8,
+      "label": "Target capture rate of eligible discounts",
+      "rationale": "Achievable with prioritised payment runs and faster invoice approval."
+    },
+    "payment_terms_days": {
+      "conservative": 60,
+      "base": 60,
+      "optimistic": 60,
+      "label": "Assumed standard payment terms (days)",
+      "rationale": "The log has no terms; net 60 is common for European manufacturers. Tested separately in sensitivity."
+    },
+    "early_payment_tolerance_days": {
+      "conservative": 5,
+      "base": 5,
+      "optimistic": 5,
+      "label": "Tolerance before a payment counts as early (days)",
+      "rationale": "Payment-run cadence: paying a few days early is unavoidable."
+    },
+    "cost_of_capital": {
+      "conservative": 0.08,
+      "base": 0.08,
+      "optimistic": 0.08,
+      "label": "Cost of capital (WACC)",
+      "rationale": "Typical for an industrial chemicals company. Held constant: it is a finance input, not a lever."
+    },
+    "wc_capture_share": {
+      "conservative": 0.5,
+      "base": 0.7,
+      "optimistic": 0.85,
+      "label": "Share of early payments that can be shifted to the due date",
+      "rationale": "Some vendors / payment runs cannot be retimed."
+    },
+    "late_interest_rate": {
+      "conservative": 0.1,
+      "base": 0.1,
+      "optimistic": 0.1,
+      "label": "Statutory late-payment interest rate (p.a.)",
+      "rationale": "EU Late Payment Directive: ECB reference rate + 8 points (approx.)."
+    },
+    "late_interest_claim_rate": {
+      "conservative": 0.02,
+      "base": 0.05,
+      "optimistic": 0.1,
+      "label": "Share of late-payment interest suppliers actually claim / price in",
+      "rationale": "Most suppliers don't claim interest but price late payers higher or deprioritise them."
+    },
+    "late_payment_reduction": {
+      "conservative": 0.5,
+      "base": 0.7,
+      "optimistic": 0.85,
+      "label": "Achievable reduction in late payments",
+      "rationale": "Driven by faster block release and invoice automation."
+    }
+  },
+  "vendor_concentration": {
+    "vendors_for_50pct_friction": 29,
+    "vendors_for_80pct_friction": 143,
+    "vendors_with_friction": 1663
+  },
+  "lever_meta": {
+    "rework": {
+      "effort": 3.5,
+      "time_to_value_months": 6,
+      "owner": "Procurement",
+      "action": "Weekly alert to buyers on POs with repeated price/qty changes; fix catalog & contract prices for top vendors."
+    },
+    "payment_blocks": {
+      "effort": 1.5,
+      "time_to_value_months": 2,
+      "owner": "Accounts Payable",
+      "action": "Auto-release payment blocks once GR and price/qty sit within tolerance; flag blocks older than 5 days."
+    },
+    "invoice_automation": {
+      "effort": 3.0,
+      "time_to_value_months": 6,
+      "owner": "AP / Shared Services",
+      "action": "Onboard top-volume vendors to e-invoicing; auto-post invoices with a clean 3-way match."
+    },
+    "maverick": {
+      "effort": 2.5,
+      "time_to_value_months": 4,
+      "owner": "Procurement / Compliance",
+      "action": "Flag invoices that arrive before a PO exists; route the requester and vendor to the catalog / contract."
+    },
+    "discounts": {
+      "effort": 1.5,
+      "time_to_value_months": 2,
+      "owner": "Treasury / AP",
+      "action": "Prioritise discount-eligible invoices in the payment run; alert when the discount window is about to expire."
+    },
+    "working_capital": {
+      "effort": 1.0,
+      "time_to_value_months": 1,
+      "owner": "Treasury",
+      "action": "Hold invoices until due date in the payment run unless a discount applies."
+    },
+    "late_payments": {
+      "effort": 2.0,
+      "time_to_value_months": 3,
+      "owner": "AP",
+      "action": "Daily worklist of invoices approaching due date that are still blocked or unposted."
+    }
+  }
+}

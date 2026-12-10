@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P value calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE work: a value engineer's calculator shown to a CFO
+   IDEA the financial-newspaper graphics page: finding as headline, one ruled chart, figures in the margin
+   PICTURE seven lever bars that grow and shrink live as assumptions move, total readout above them
+   COLOUR pale pink ground, near-black ink, teal for value, claret for risk; night is deep brown
+   TYPE Libre Franklin 800 display + Libre Franklin text
+   LAYOUT laptop: controls column left, readout and bars right, then KPI band, then histogram beside table; phone: title, readout, bars, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff1ec,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--soft:light-dark(#5b4f4a,#c7b8b0);--rule:light-dark(#e8c3b8,#4a3a33);--teal:light-dark(#0d7680,#3fb8c2);--claret:light-dark(#990f3d,#ff7a9c);--track:light-dark(#f3cfc4,#3a2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:22ch}
+h2{font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+.dek{color:var(--soft);max-width:68ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:28px;align-items:start}
+.ctrl{background:var(--panel);border-top:3px solid var(--ink);padding:18px 18px 8px}
+.seg{display:flex;gap:0;margin:6px 0 16px;border:1px solid var(--ink)}
+.seg button{flex:1;min-height:44px;font:600 14px 'Libre Franklin',Arial,sans-serif;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.3}
+.sl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:2px 0 0;accent-color:var(--teal);background:transparent}
+select{font:16px 'Libre Franklin',Arial,sans-serif;min-height:44px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:0 8px}
+.reset{min-height:44px;width:100%;margin:4px 0 10px;font:600 14px 'Libre Franklin',Arial,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--ink);cursor:pointer}
+.small{font-size:13px;color:var(--soft);line-height:1.45}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.big{font-weight:800;font-size:clamp(48px,7vw,84px);line-height:1;letter-spacing:-.03em;color:var(--teal);font-variant-numeric:tabular-nums}
+.read .sub{color:var(--soft);font-size:15px}
+.bars{margin:8px 0 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.bars .nm{font-size:15px;line-height:1.25}
+.bars .tr{height:22px;position:relative}
+.bars .fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .35s ease}
+.bars .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bc{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:18px;border-top:3px solid var(--ink)}
+.bc div{padding:12px 14px 4px 0}
+.bc b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bc span{font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--ink)}
+.kpis div{padding:14px 16px 6px 0;border-bottom:1px solid var(--rule)}
+.kpis b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--soft);line-height:1.35;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.fig{position:relative;height:330px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px 'Libre Franklin',Arial,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;white-space:nowrap;opacity:0;transition:opacity .1s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th{text-align:right;font-weight:600;border-bottom:1px solid var(--ink);padding:8px 6px;font-size:13px;line-height:1.25}
+td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.hi{color:var(--claret);font-weight:600}
+.notes{border-top:3px solid var(--ink)}
+.notes p{max-width:80ch;color:var(--soft);font-size:14px;margin:0 0 8px}
+.mobilebar{display:none}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.ctrl{order:2}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bars li{grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 10px}.bars .tr{grid-column:1/-1;grid-row:2;height:14px}.mobilebar{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;background:var(--ink);color:var(--bg);padding:8px 16px;font-weight:600}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bars .fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="mobilebar" aria-hidden="true"><span>Annual value</span><span id="mtot">€4.1M</span></div>
+<header class="band" style="padding-bottom:12px">
+<div class="wrap">
+<h1 id="headline">Purchase-to-pay fixes are worth €4.1M a year</h1>
+<p class="dek">Value calculator for a process-mining assessment of 251,352 SAP purchase-order items (€994M of 2018 spend). Volumes are measured from the event log; the rates and costs in the assumptions panel are estimates. Move them to test the case.</p>
+<div class="top">
+<aside class="ctrl" aria-label="Assumptions">
+<div class="small" style="font-weight:600;color:var(--ink)">Scenario</div>
+<div class="seg" role="group" aria-label="Scenario">
+<button id="sc-conservative" data-s="conservative" aria-pressed="false">Conservative</button>
+<button id="sc-base" data-s="base" aria-pressed="true">Base</button>
+<button id="sc-optimistic" data-s="optimistic" aria-pressed="false">Optimistic</button>
+</div>
+<div id="sliders"></div>
+<div class="sl"><label for="terms">Assumed payment terms</label>
+<select id="terms"><option value="30">Net 30</option><option value="45">Net 45</option><option value="60" selected>Net 60</option><option value="75">Net 75</option><option value="90">Net 90</option></select></div>
+<button class="reset" id="reset">Reset to base case</button>
+<p class="small">Other drivers (discount rate, cost of capital, late-interest rate, payment-run tolerance) stay at the active scenario’s values.</p>
+</aside>
+<section aria-label="Result">
+<div class="read"><span class="big" id="total">€4.09M</span><span class="sub" id="pct">per year · 0.41% of spend</span></div>
+<ul class="bars" id="bars"></ul>
+<div class="bc" id="bc"></div>
+<p class="small" style="margin-top:8px">Business case uses illustrative costs of €600k one-time and €350k a year, with value ramping 50%, 85% and 100% over three years, discounted at 8%.</p>
+</section>
+</div>
+</div>
+</header>
+
+<section class="band" style="padding-top:20px">
+<div class="wrap">
+<h2>The process today</h2>
+<p class="dek" style="margin-bottom:14px">Measured from 1.59M events. These do not change with the assumptions.</p>
+<div class="kpis" id="kpis"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="wrap two">
+<div>
+<h2 id="payhead">Most invoice value is paid after day 60</h2>
+<p class="dek">Invoiced value by days from vendor invoice to payment. The dashed line follows the payment terms you choose.</p>
+<div class="fig" id="payfig"><svg id="paysvg" role="img" aria-label="Histogram of invoiced value by days to payment"></svg><div class="tip" id="tip"></div></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Paid on time or early</span><span><i style="background:var(--claret)"></i>Paid after terms</span></div>
+</div>
+<div>
+<h2>Maverick spend sits in a few indirect categories</h2>
+<p class="dek">Spend areas with at least 100 items. Maverick spend over €1M is marked.</p>
+<div class="scroll"><table id="hot"><thead><tr><th>Spend area</th><th>Spend</th><th>Items with rework</th><th>Items with block</th><th>Maverick spend</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<footer class="band notes">
+<div class="wrap">
+<p><b style="color:var(--ink)">Method.</b> Each lever is volume × rate × unit cost. Volumes (manual touches, maverick spend, value-days paid early or late) come from the BPI Challenge 2019 event log. Payment terms, labour cost, discount availability and price leakage are not in the log and are assumptions. Working-capital value is the annual financing benefit of a one-time cash release, shown separately.</p>
+<p>Data: van Dongen, B.F. (2019) BPI Challenge 2019, 4TU.ResearchData. Portfolio project; not affiliated with the data owner.</p>
+</div>
+</footer>
+
+<script>
+{
+const D = /*__DATA__*/null;
+const SL = [
+  ["cost_per_manual_touch_eur", 4, 30, 0.5, v => "€" + v.toFixed(v % 1 ? 1 : 0)],
+  ["invoice_automation_share", 0, 0.9, 0.05, pc],
+  ["maverick_price_leakage", 0, 0.15, 0.005, v => (v * 100).toFixed(1) + "%"],
+  ["maverick_preventable_share", 0, 1, 0.05, pc],
+  ["rework_reduction", 0, 0.8, 0.05, pc],
+  ["payment_block_reduction", 0, 0.9, 0.05, pc],
+  ["discount_eligible_spend_share", 0, 0.3, 0.01, pc],
+];
+function pc(v) { return Math.round(v * 100) + "%"; }
+function eur(v) { return v >= 1e6 ? "€" + (v / 1e6).toFixed(2) + "M" : "€" + Math.round(v / 1e3) + "k"; }
+function eurS(v) { return Math.abs(v) >= 1e6 ? "€" + (v / 1e6).toFixed(1) + "M" : "€" + Math.round(v / 1e3) + "k"; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+let scen = "base";
+const A = {};
+const terms = document.getElementById("terms");
+
+function setScenario(s) {
+  scen = s;
+  for (const k in D.A) A[k] = D.A[k][s];
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s));
+  SL.forEach(([k]) => { const el = document.getElementById("in-" + k); el.value = A[k]; });
+  update();
+}
+
+function value(a, t) {
+  const B = D.B, p = D.PAY[t], c = a.cost_per_manual_touch_eur;
+  const out = {};
+  out.rework = B.rework_touches * c * a.rework_reduction;
+  out.payment_blocks = B.payment_block_removals_manual * c * a.payment_block_reduction;
+  out.invoice_automation = B.invoices_recorded_manual * c * a.invoice_automation_share;
+  out.maverick = B.maverick_spend_eur * a.maverick_price_leakage * a.maverick_preventable_share;
+  const pulled = Math.max(p.avg_pay_days_after_window_vw - a.discount_window_days, 0);
+  const net = a.discount_rate - a.cost_of_capital * pulled / 365;
+  const gap = Math.max(a.discount_target_capture - p.discount_window_capture_value, 0);
+  out.discounts = p.paid_spend * a.discount_eligible_spend_share * gap * Math.max(net, 0);
+  const cash = p.early_value_days / 365 * a.wc_capture_share * (1 - a.discount_eligible_spend_share);
+  out.working_capital = cash * a.cost_of_capital;
+  out.late_payments = p.late_value_days / 365 * a.late_interest_rate * a.late_interest_claim_rate * a.late_payment_reduction;
+  return { out, cash };
+}
+
+function bizcase(annual) {
+  const bc = D.BC; let cum = -bc.one_time_cost_eur, npv = -bc.one_time_cost_eur, pay = null, ben = 0;
+  bc.ramp_up.forEach((r, i) => {
+    const net = annual * r - bc.annual_run_cost_eur, prev = cum; cum += net; ben += annual * r;
+    if (pay === null && cum >= 0 && net > 0) pay = 12 * (i + (-prev) / net);
+    npv += net / (1 + bc.discount_rate) ** (i + 1);
+  });
+  const cost = bc.one_time_cost_eur + bc.annual_run_cost_eur * bc.ramp_up.length;
+  return { npv, roi: (ben - cost) / cost, pay };
+}
+
+function update() {
+  const t = +terms.value;
+  const { out, cash } = value(A, t);
+  const total = Object.values(out).reduce((s, v) => s + v, 0);
+  document.getElementById("total").textContent = eur(total);
+  document.getElementById("mtot").textContent = eur(total);
+  document.getElementById("pct").textContent = "per year · " + (total / D.B.spend_eur * 100).toFixed(2) + "% of spend";
+  document.getElementById("headline").textContent = "Purchase-to-pay fixes are worth " + eurS(total) + " a year";
+  const max = Math.max(3e6, ...Object.values(out));
+  const rows = D.LEVERS.map(([k, n]) => [k, n, out[k]]).sort((a, b) => b[2] - a[2]);
+  document.getElementById("bars").innerHTML = rows.map(([k, n, v]) =>
+    `<li><span class="nm">${esc(n)}</span><span class="tr"><span class="fill" style="width:${(v / max * 100).toFixed(1)}%"></span></span><span class="v">${eur(v)}</span></li>`).join("");
+  const b = bizcase(total);
+  document.getElementById("bc").innerHTML = [
+    [b.pay === null ? "> 36 mo" : b.pay.toFixed(1) + " mo", "Payback"],
+    [eurS(b.npv), "3-year NPV"],
+    [Math.round(b.roi * 100) + "%", "3-year ROI"],
+    [eurS(cash), "One-time cash release"],
+  ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  SL.forEach(([k, , , , f]) => { document.getElementById("out-" + k).textContent = f(A[k]); });
+  const p = D.PAY[t];
+  document.getElementById("payhead").textContent = Math.round(p.late_rate_value * 100) + "% of invoice value is paid after day " + t;
+  drawPay();
+}
+
+document.getElementById("sliders").innerHTML = SL.map(([k, mn, mx, st]) =>
+  `<div class="sl"><label for="in-${k}"><span>${esc(D.LABEL[k])}</span><output id="out-${k}"></output></label><input type="range" id="in-${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join("");
+SL.forEach(([k]) => document.getElementById("in-" + k).addEventListener("input", e => {
+  A[k] = +e.target.value; document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", "false")); update();
+}));
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setScenario(b.dataset.s)));
+document.getElementById("reset").addEventListener("click", () => { terms.value = "60"; setScenario("base"); });
+terms.addEventListener("change", update);
+
+const B = D.B;
+document.getElementById("kpis").innerHTML = [
+  [(B.spend_eur / 1e6).toFixed(0) + "M", "€ spend in scope, " + B.items.toLocaleString("en") + " items"],
+  [Math.round(B.automation_rate * 100) + "%", "of internal activities run by batch jobs"],
+  [Math.round(B.invoice_automation_rate * 100) + "%", "of invoices recorded automatically"],
+  [Math.round(B.clean_case_rate * 100) + "%", "of items with no rework and no payment block"],
+  [Math.round(B.median_throughput_days) + " days", "median PO-to-payment time"],
+  [B.variants.toLocaleString("en"), "process variants"],
+].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+
+document.querySelector("#hot tbody").innerHTML = D.HOT.map(r =>
+  `<tr><td>${esc(r.spend_area)}</td><td>€${(r.spend_eur / 1e6).toFixed(1)}M</td><td>${Math.round(r.rework_rate * 100)}%</td><td>${Math.round(r.payment_block_rate * 100)}%</td><td class="${r.maverick_spend_eur > 1e6 ? "hi" : ""}">€${(r.maverick_spend_eur / 1e6).toFixed(1)}M</td></tr>`).join("");
+
+const svg = document.getElementById("paysvg"), fig = document.getElementById("payfig"), tip = document.getElementById("tip");
+function drawPay() {
+  const W = svg.clientWidth, H = svg.clientHeight, m = { l: 52, r: 10, t: 14, b: 34 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = D.HIST.length, mx = Math.max(...D.HIST);
+  const top = Math.ceil(mx / 2e7) * 2e7, t = +terms.value, bw = iw / n;
+  const x = d => m.l + d / 150 * iw, y = v => m.t + ih - v / top * ih;
+  let s = "";
+  for (let v = 0; v <= top; v += 2e7) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">€${v / 1e6}M</text>`;
+  D.HIST.forEach((v, i) => {
+    const late = i * 5 >= t;
+    s += `<rect data-i="${i}" x="${x(i * 5) + 1}" y="${y(v)}" width="${Math.max(bw - 2, 1)}" height="${m.t + ih - y(v)}" fill="var(--${late ? "claret" : "teal"})"/>`;
+  });
+  const step = W < 520 ? 30 : 15;
+  for (let d = 0; d <= 150; d += step) s += `<text x="${x(d)}" y="${H - 12}" text-anchor="middle">${d}</text>`;
+  s += `<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${x(t) + 6}" y="${m.t + 12}" style="fill:var(--ink)">Net ${t}</text>`;
+  s += `<text x="${W - m.r}" y="${H - 12}" text-anchor="end">${W < 520 ? "" : "days"}</text>`;
+  svg.innerHTML = s;
+}
+svg.addEventListener("pointermove", e => {
+  const r = e.target.closest("rect"); if (!r) { tip.style.opacity = 0; return; }
+  const i = +r.dataset.i, fb = fig.getBoundingClientRect();
+  tip.textContent = `${i * 5}–${i * 5 + 5} days: €${(D.HIST[i] / 1e6).toFixed(1)}M`;
+  tip.style.left = Math.min(e.clientX - fb.left + 12, fb.width - 150) + "px"; tip.style.top = (e.clientY - fb.top - 30) + "px"; tip.style.opacity = 1;
+});
+svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+const ro = new ResizeObserver(drawPay); ro.observe(svg);
+
+setScenario("base");
+window.__check = () => { const v = value(Object.fromEntries(Object.keys(D.A).map(k => [k, D.A[k].base])), 60); return [Object.values(v.out).reduce((s, x) => s + x, 0), D.CHECK]; };
+}
+</script>
+</body>
+</html>

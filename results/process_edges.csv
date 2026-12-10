@@ -1,0 +1,108 @@
+src,dst,count
+Record Service Entry Sheet,Record Service Entry Sheet,139117
+Record Invoice Receipt,Clear Invoice,136955
+Record Goods Receipt,Record Invoice Receipt,112863
+Vendor creates invoice,Record Goods Receipt,111605
+Create Purchase Order Item,Vendor creates invoice,105195
+Vendor creates invoice,Record Invoice Receipt,96658
+Record Goods Receipt,Vendor creates invoice,81273
+Create Purchase Order Item,Record Goods Receipt,77717
+Record Goods Receipt,Record Goods Receipt,54893
+Remove Payment Block,Clear Invoice,49968
+Create Purchase Requisition Item,Create Purchase Order Item,46591
+Record Invoice Receipt,Remove Payment Block,38344
+Create Purchase Order Item,Receive Order Confirmation,31555
+Record Goods Receipt,Record Service Entry Sheet,23209
+Receive Order Confirmation,Record Goods Receipt,20489
+Record Service Entry Sheet,Record Goods Receipt,19334
+Record Invoice Receipt,Record Goods Receipt,15679
+Record Goods Receipt,Remove Payment Block,15471
+Create Purchase Order Item,Change Quantity,12108
+Change Quantity,Record Goods Receipt,9862
+Receive Order Confirmation,Vendor creates invoice,9280
+Record Invoice Receipt,Record Invoice Receipt,7548
+Create Purchase Order Item,Delete Purchase Order Item,7109
+Create Purchase Order Item,Change Price,6907
+Change Quantity,Vendor creates invoice,6220
+Clear Invoice,Record Invoice Receipt,4883
+Record Invoice Receipt,Vendor creates invoice,4189
+Clear Invoice,Clear Invoice,3691
+Change Price,Vendor creates invoice,3495
+Vendor creates invoice,Create Purchase Order Item,3464
+Change Price,Record Goods Receipt,3138
+Record Service Entry Sheet,Vendor creates invoice,2900
+Vendor creates invoice,Change Quantity,2661
+Change Quantity,Change Quantity,2438
+Create Purchase Order Item,Record Invoice Receipt,2178
+Create Purchase Order Item,Record Service Entry Sheet,2080
+Record Service Entry Sheet,Record Invoice Receipt,2069
+Record Invoice Receipt,Change Price,1911
+Vendor creates invoice,Vendor creates invoice,1907
+Change Price,Remove Payment Block,1739
+Vendor creates invoice,Clear Invoice,1602
+Record Goods Receipt,Change Quantity,1562
+Clear Invoice,Vendor creates invoice,1315
+Receive Order Confirmation,Delete Purchase Order Item,1242
+Change Price,Change Quantity,1129
+Change Price,Record Invoice Receipt,956
+Vendor creates invoice,Change Price,935
+Change Quantity,Record Invoice Receipt,895
+Clear Invoice,Remove Payment Block,862
+Record Goods Receipt,Clear Invoice,844
+Record Goods Receipt,Change Price,792
+Clear Invoice,Record Goods Receipt,789
+Change Price,Change Price,713
+Record Invoice Receipt,Change Quantity,711
+Change Quantity,Change Price,529
+Remove Payment Block,Record Invoice Receipt,505
+Receive Order Confirmation,Change Quantity,483
+Remove Payment Block,Record Goods Receipt,458
+Change Price,Clear Invoice,403
+Record Service Entry Sheet,Clear Invoice,366
+Vendor creates invoice,Record Service Entry Sheet,363
+Remove Payment Block,Vendor creates invoice,322
+Vendor creates invoice,Remove Payment Block,314
+Create Purchase Order Item,Clear Invoice,257
+Change Quantity,Clear Invoice,243
+Change Quantity,Delete Purchase Order Item,239
+Change Quantity,Receive Order Confirmation,237
+Receive Order Confirmation,Change Price,223
+Remove Payment Block,Remove Payment Block,200
+Change Quantity,Remove Payment Block,148
+Clear Invoice,Change Price,142
+Change Price,Receive Order Confirmation,139
+Remove Payment Block,Change Quantity,138
+Remove Payment Block,Change Price,127
+Delete Purchase Order Item,Vendor creates invoice,119
+Clear Invoice,Change Quantity,118
+Clear Invoice,Record Service Entry Sheet,117
+Change Price,Delete Purchase Order Item,115
+Receive Order Confirmation,Record Invoice Receipt,103
+Delete Purchase Order Item,Record Goods Receipt,100
+Record Service Entry Sheet,Change Price,95
+Delete Purchase Order Item,Change Quantity,91
+Vendor creates invoice,Receive Order Confirmation,77
+Record Goods Receipt,Delete Purchase Order Item,70
+Vendor creates invoice,Create Purchase Requisition Item,65
+Record Invoice Receipt,Record Service Entry Sheet,58
+Delete Purchase Order Item,Change Price,47
+Create Purchase Order Item,Remove Payment Block,38
+Record Goods Receipt,Receive Order Confirmation,38
+Delete Purchase Order Item,Delete Purchase Order Item,34
+Clear Invoice,Delete Purchase Order Item,31
+Change Price,Record Service Entry Sheet,24
+Vendor creates invoice,Delete Purchase Order Item,15
+Record Service Entry Sheet,Remove Payment Block,13
+Delete Purchase Order Item,Clear Invoice,11
+Record Invoice Receipt,Receive Order Confirmation,11
+Record Invoice Receipt,Delete Purchase Order Item,8
+Remove Payment Block,Record Service Entry Sheet,7
+Delete Purchase Order Item,Receive Order Confirmation,6
+Delete Purchase Order Item,Remove Payment Block,5
+Remove Payment Block,Delete Purchase Order Item,4
+Delete Purchase Order Item,Record Invoice Receipt,4
+Receive Order Confirmation,Clear Invoice,3
+Record Service Entry Sheet,Delete Purchase Order Item,2
+Receive Order Confirmation,Remove Payment Block,2
+Receive Order Confirmation,Receive Order Confirmation,1
+Remove Payment Block,Receive Order Confirmation,1

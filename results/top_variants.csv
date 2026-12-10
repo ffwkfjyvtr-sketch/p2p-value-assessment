@@ -1,0 +1,11 @@
+variant,share,cases
+Create Purchase Order Item > Vendor creates invoice > Record Goods Receipt > Record Invoice Receipt > Clear Invoice,0.20006206435596297,50286
+Create Purchase Order Item > Record Goods Receipt > Vendor creates invoice > Record Invoice Receipt > Clear Invoice,0.1225293612145517,30798
+Create Purchase Order Item > Record Goods Receipt,0.04850170279130463,12191
+Create Purchase Order Item > Vendor creates invoice > Record Goods Receipt > Record Invoice Receipt > Remove Payment Block > Clear Invoice,0.04528708743117222,11383
+Create Purchase Order Item > Receive Order Confirmation > Record Goods Receipt > Vendor creates invoice > Record Invoice Receipt > Clear Invoice,0.03856742735287565,9694
+Create Purchase Requisition Item > Create Purchase Order Item > Vendor creates invoice > Record Goods Receipt > Record Invoice Receipt > Clear Invoice,0.035492058945224225,8921
+Create Purchase Order Item > Vendor creates invoice > Record Invoice Receipt > Record Goods Receipt > Remove Payment Block > Clear Invoice,0.03514990929055667,8835
+Create Purchase Order Item > Record Goods Receipt > Vendor creates invoice > Record Invoice Receipt > Remove Payment Block > Clear Invoice,0.03176819758744709,7985
+Create Purchase Order Item > Delete Purchase Order Item,0.021062096183837805,5294
+Create Purchase Order Item > Receive Order Confirmation > Vendor creates invoice > Record Goods Receipt > Record Invoice Receipt > Clear Invoice,0.01688468760940832,4244

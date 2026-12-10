@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P value calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE work: a value engineer's calculator shown to a CFO
+   IDEA the financial-newspaper graphics page: finding as headline, one ruled chart, figures in the margin
+   PICTURE seven lever bars that grow and shrink live as assumptions move, total readout above them
+   COLOUR pale pink ground, near-black ink, teal for value, claret for risk; night is deep brown
+   TYPE Libre Franklin 800 display + Libre Franklin text
+   LAYOUT laptop: controls column left, readout and bars right, then KPI band, then histogram beside table; phone: title, readout, bars, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff1ec,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--soft:light-dark(#5b4f4a,#c7b8b0);--rule:light-dark(#e8c3b8,#4a3a33);--teal:light-dark(#0d7680,#3fb8c2);--claret:light-dark(#990f3d,#ff7a9c);--track:light-dark(#f3cfc4,#3a2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:22ch}
+h2{font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 6px}
+.dek{color:var(--soft);max-width:68ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:28px;align-items:start}
+.ctrl{background:var(--panel);border-top:3px solid var(--ink);padding:18px 18px 8px}
+.seg{display:flex;gap:0;margin:6px 0 16px;border:1px solid var(--ink)}
+.seg button{flex:1;min-height:44px;font:600 14px 'Libre Franklin',Arial,sans-serif;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sl{margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.3}
+.sl output{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:2px 0 0;accent-color:var(--teal);background:transparent}
+select{font:16px 'Libre Franklin',Arial,sans-serif;min-height:44px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:0 8px}
+.reset{min-height:44px;width:100%;margin:4px 0 10px;font:600 14px 'Libre Franklin',Arial,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--ink);cursor:pointer}
+.small{font-size:13px;color:var(--soft);line-height:1.45}
+.read{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.big{font-weight:800;font-size:clamp(48px,7vw,84px);line-height:1;letter-spacing:-.03em;color:var(--teal);font-variant-numeric:tabular-nums}
+.read .sub{color:var(--soft);font-size:15px}
+.bars{margin:8px 0 0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.bars .nm{font-size:15px;line-height:1.25}
+.bars .tr{height:22px;position:relative}
+.bars .fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .35s ease}
+.bars .v{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bc{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:18px;border-top:3px solid var(--ink)}
+.bc div{padding:12px 14px 4px 0}
+.bc b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bc span{font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--ink)}
+.kpis div{padding:14px 16px 6px 0;border-bottom:1px solid var(--rule)}
+.kpis b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--soft);line-height:1.35;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.fig{position:relative;height:330px;margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px 'Libre Franklin',Arial,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;white-space:nowrap;opacity:0;transition:opacity .1s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th{text-align:right;font-weight:600;border-bottom:1px solid var(--ink);padding:8px 6px;font-size:13px;line-height:1.25}
+td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.hi{color:var(--claret);font-weight:600}
+.notes{border-top:3px solid var(--ink)}
+.notes p{max-width:80ch;color:var(--soft);font-size:14px;margin:0 0 8px}
+.mobilebar{display:none}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.ctrl{order:2}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bars li{grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 10px}.bars .tr{grid-column:1/-1;grid-row:2;height:14px}.mobilebar{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;background:var(--ink);color:var(--bg);padding:8px 16px;font-weight:600}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bars .fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="mobilebar" aria-hidden="true"><span>Annual value</span><span id="mtot">€4.1M</span></div>
+<header class="band" style="padding-bottom:12px">
+<div class="wrap">
+<h1 id="headline">Purchase-to-pay fixes are worth €4.1M a year</h1>
+<p class="dek">Value calculator for a process-mining assessment of 251,352 SAP purchase-order items (€994M of 2018 spend). Volumes are measured from the event log; the rates and costs in the assumptions panel are estimates. Move them to test the case.</p>
+<div class="top">
+<aside class="ctrl" aria-label="Assumptions">
+<div class="small" style="font-weight:600;color:var(--ink)">Scenario</div>
+<div class="seg" role="group" aria-label="Scenario">
+<button id="sc-conservative" data-s="conservative" aria-pressed="false">Conservative</button>
+<button id="sc-base" data-s="base" aria-pressed="true">Base</button>
+<button id="sc-optimistic" data-s="optimistic" aria-pressed="false">Optimistic</button>
+</div>
+<div id="sliders"></div>
+<div class="sl"><label for="terms">Assumed payment terms</label>
+<select id="terms"><option value="30">Net 30</option><option value="45">Net 45</option><option value="60" selected>Net 60</option><option value="75">Net 75</option><option value="90">Net 90</option></select></div>
+<button class="reset" id="reset">Reset to base case</button>
+<p class="small">Other drivers (discount rate, cost of capital, late-interest rate, payment-run tolerance) stay at the active scenario’s values.</p>
+</aside>
+<section aria-label="Result">
+<div class="read"><span class="big" id="total">€4.09M</span><span class="sub" id="pct">per year · 0.41% of spend</span></div>
+<ul class="bars" id="bars"></ul>
+<div class="bc" id="bc"></div>
+<p class="small" style="margin-top:8px">Business case uses illustrative costs of €600k one-time and €350k a year, with value ramping 50%, 85% and 100% over three years, discounted at 8%.</p>
+</section>
+</div>
+</div>
+</header>
+
+<section class="band" style="padding-top:20px">
+<div class="wrap">
+<h2>The process today</h2>
+<p class="dek" style="margin-bottom:14px">Measured from 1.59M events. These do not change with the assumptions.</p>
+<div class="kpis" id="kpis"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="wrap two">
+<div>
+<h2 id="payhead">Most invoice value is paid after day 60</h2>
+<p class="dek">Invoiced value by days from vendor invoice to payment. The dashed line follows the payment terms you choose.</p>
+<div class="fig" id="payfig"><svg id="paysvg" role="img" aria-label="Histogram of invoiced value by days to payment"></svg><div class="tip" id="tip"></div></div>
+<div class="legend"><span><i style="background:var(--teal)"></i>Paid on time or early</span><span><i style="background:var(--claret)"></i>Paid after terms</span></div>
+</div>
+<div>
+<h2>Maverick spend sits in a few indirect categories</h2>
+<p class="dek">Spend areas with at least 100 items. Maverick spend over €1M is marked.</p>
+<div class="scroll"><table id="hot"><thead><tr><th>Spend area</th><th>Spend</th><th>Items with rework</th><th>Items with block</th><th>Maverick spend</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<footer class="band notes">
+<div class="wrap">
+<p><b style="color:var(--ink)">Method.</b> Each lever is volume × rate × unit cost. Volumes (manual touches, maverick spend, value-days paid early or late) come from the BPI Challenge 2019 event log. Payment terms, labour cost, discount availability and price leakage are not in the log and are assumptions. Working-capital value is the annual financing benefit of a one-time cash release, shown separately.</p>
+<p>Data: van Dongen, B.F. (2019) BPI Challenge 2019, 4TU.ResearchData. Portfolio project; not affiliated with the data owner.</p>
+</div>
+</footer>
+
+<script>
+{
+const D = {"B": {"rework_touches": 64113, "payment_block_removals_manual": 41694, "invoices_recorded_manual": 219190, "maverick_spend_eur": 48860072.0, "spend_eur": 994402033.0, "items": 251352, "variants": 11962, "automation_rate": 0.13062945134727094, "clean_case_rate": 0.6435636080078934, "median_throughput_days": 76.97013888888888, "invoice_automation_rate": 0.04142358590408546, "maverick_rate": 0.01404007129443967, "payment_block_case_rate": 0.22215458798816004, "vendors": 1955}, "PAY": {"30": {"paid_spend": 728179561.0, "paid_items": 183154, "on_time_rate_count": 0.1106773534839534, "late_rate_count": 0.8893226465160466, "late_rate_value": 0.900469116572746, "early_rate_count": 0.07885167673105692, "early_rate_value": 0.0808169895886435, "discount_window_capture_value": 0.009322225400940635, "early_value_days": 360020454.2618055, "late_value_days": 28170453463.422215, "avg_pay_days_after_window_vw": 68.31920264583448, "median_pay_days": 63.58958333333333}, "45": {"paid_spend": 728179561.0, "paid_items": 183154, "on_time_rate_count": 0.23857518809308015, "late_rate_count": 0.7614248119069199, "late_rate_value": 0.8085578757407611, "early_rate_count": 0.1742577284689387, "early_rate_value": 0.14799920757457238, "discount_window_capture_value": 0.009322225400940635, "early_value_days": 1570179872.275, "late_value_days": 18749936354.475697, "avg_pay_days_after_window_vw": 68.31920264583448, "median_pay_days": 63.58958333333333}, "60": {"paid_spend": 728179561.0, "paid_items": 183154, "on_time_rate_count": 0.4559878572130557, "late_rate_count": 0.5440121427869443, "late_rate_value": 0.6352494326601952, "early_rate_count": 0.3792054773578519, "early_rate_value": 0.27918850499018605, "discount_window_capture_value": 0.009322225400940635, "early_value_days": 3852962432.098612, "late_value_days": 10682858342.024303, "avg_pay_days_after_window_vw": 68.31920264583448, "median_pay_days": 63.58958333333333}, "75": {"paid_spend": 728179561.0, "paid_items": 183154, "on_time_rate_count": 0.6314467606495081, "late_rate_count": 0.36855323935049195, "late_rate_value": 0.38158114135807225, "early_rate_count": 0.5822914050471188, "early_rate_value": 0.5328275727310616, "discount_window_capture_value": 0.009322225400940635, "early_value_days": 8270375602.05, "late_value_days": 5131491198.392363, "avg_pay_days_after_window_vw": 68.31920264583448, "median_pay_days": 63.58958333333333}, "90": {"paid_spend": 728179561.0, "paid_items": 183154, "on_time_rate_count": 0.7804470554833637, "late_rate_count": 0.21955294451663626, "late_rate_value": 0.14169683485527, "early_rate_count": 0.7423643491269641, "early_rate_value": 0.8106531487774071, "discount_window_capture_value": 0.009322225400940635, "early_value_days": 15619801488.725, "late_value_days": 2475814881.957639, "avg_pay_days_after_window_vw": 68.31920264583448, "median_pay_days": 63.58958333333333}}, "A": {"cost_per_manual_touch_eur": {"conservative": 8.0, "base": 12.0, "optimistic": 18.0}, "rework_reduction": {"conservative": 0.25, "base": 0.4, "optimistic": 0.55}, "payment_block_reduction": {"conservative": 0.3, "base": 0.5, "optimistic": 0.7}, "invoice_automation_share": {"conservative": 0.3, "base": 0.5, "optimistic": 0.7}, "maverick_price_leakage": {"conservative": 0.03, "base": 0.05, "optimistic": 0.08}, "maverick_preventable_share": {"conservative": 0.3, "base": 0.5, "optimistic": 0.7}, "discount_eligible_spend_share": {"conservative": 0.05, "base": 0.1, "optimistic": 0.15}, "discount_rate": {"conservative": 0.015, "base": 0.02, "optimistic": 0.02}, "discount_window_days": {"conservative": 10, "base": 10, "optimistic": 10}, "discount_target_capture": {"conservative": 0.5, "base": 0.7, "optimistic": 0.8}, "payment_terms_days": {"conservative": 60, "base": 60, "optimistic": 60}, "early_payment_tolerance_days": {"conservative": 5, "base": 5, "optimistic": 5}, "cost_of_capital": {"conservative": 0.08, "base": 0.08, "optimistic": 0.08}, "wc_capture_share": {"conservative": 0.5, "base": 0.7, "optimistic": 0.85}, "late_interest_rate": {"conservative": 0.1, "base": 0.1, "optimistic": 0.1}, "late_interest_claim_rate": {"conservative": 0.02, "base": 0.05, "optimistic": 0.1}, "late_payment_reduction": {"conservative": 0.5, "base": 0.7, "optimistic": 0.85}}, "LABEL": {"cost_per_manual_touch_eur": "Cost per manual P2P touch (EUR)", "rework_reduction": "Achievable reduction in PO rework", "payment_block_reduction": "Achievable reduction in manual payment-block removals", "invoice_automation_share": "Share of manually recorded invoices that can be automated", "maverick_price_leakage": "Price premium on after-the-fact (maverick) spend", "maverick_preventable_share": "Share of maverick spend that can be steered to compliant POs", "discount_eligible_spend_share": "Share of spend with an early-payment discount on offer", "discount_rate": "Early-payment discount (% of invoice)", "discount_window_days": "Discount window (days from invoice date)", "discount_target_capture": "Target capture rate of eligible discounts", "payment_terms_days": "Assumed standard payment terms (days)", "early_payment_tolerance_days": "Tolerance before a payment counts as early (days)", "cost_of_capital": "Cost of capital (WACC)", "wc_capture_share": "Share of early payments that can be shifted to the due date", "late_interest_rate": "Statutory late-payment interest rate (p.a.)", "late_interest_claim_rate": "Share of late-payment interest suppliers actually claim / price in", "late_payment_reduction": "Achievable reduction in late payments"}, "LEVERS": [["rework", "Reduce PO rework (price/qty changes, cancellations)"], ["payment_blocks", "Auto-release payment blocks within tolerance"], ["invoice_automation", "Automate manual invoice recording"], ["maverick", "Stop after-the-fact (maverick) purchasing"], ["discounts", "Capture early-payment discounts"], ["working_capital", "Pay on due date, not early (working capital)"], ["late_payments", "Eliminate late payments"]], "BC": {"one_time_cost_eur": 600000, "annual_run_cost_eur": 350000, "ramp_up": [0.5, 0.85, 1.0], "discount_rate": 0.08}, "HIST": [646316, 6141938, 4549933, 13447516, 34063577, 13279803, 15156907, 20484008, 31440923, 27684640, 36403802, 61673113, 65587686, 57433986, 62325825, 84104251, 55876830, 34697768, 25589276, 22587187, 7983396, 7838717, 8231419, 4030952, 4834657, 3678773, 1262840, 1430344, 691736, 3894033], "HOT": [{"spend_area": "Packaging", "items": 109174, "spend_eur": 158079862.0, "rework_rate": 0.1622, "payment_block_rate": 0.2644, "maverick_spend_eur": 577725.0, "median_pay_days": 83.4201}, {"spend_area": "Additives", "items": 18313, "spend_eur": 142886743.0, "rework_rate": 0.1881, "payment_block_rate": 0.1716, "maverick_spend_eur": 643764.0, "median_pay_days": 70.7194}, {"spend_area": "Latex & Monomers", "items": 5006, "spend_eur": 127593450.0, "rework_rate": 0.2579, "payment_block_rate": 0.2843, "maverick_spend_eur": 296192.0, "median_pay_days": 70.7562}, {"spend_area": "Logistics", "items": 5242, "spend_eur": 105743925.0, "rework_rate": 0.1389, "payment_block_rate": 0.0334, "maverick_spend_eur": 19536923.0, "median_pay_days": 67.5514}, {"spend_area": "Titanium Dioxides", "items": 1863, "spend_eur": 85307732.0, "rework_rate": 0.2496, "payment_block_rate": 0.1299, "maverick_spend_eur": 133811.0, "median_pay_days": 82.6979}, {"spend_area": "Trading & End Products", "items": 22291, "spend_eur": 83420601.0, "rework_rate": 0.3287, "payment_block_rate": 0.1586, "maverick_spend_eur": 833825.0, "median_pay_days": 56.5507}, {"spend_area": "Sales", "items": 65857, "spend_eur": 81032390.0, "rework_rate": 0.1282, "payment_block_rate": 0.208, "maverick_spend_eur": 952391.0, "median_pay_days": 49.7188}, {"spend_area": "Marketing", "items": 1787, "spend_eur": 37398420.0, "rework_rate": 0.1595, "payment_block_rate": 0.0716, "maverick_spend_eur": 12721845.0, "median_pay_days": 68.6521}, {"spend_area": "Specialty Resins", "items": 2405, "spend_eur": 36541108.0, "rework_rate": 0.2021, "payment_block_rate": 0.2565, "maverick_spend_eur": 3117.0, "median_pay_days": 68.7403}, {"spend_area": "Solvents", "items": 2627, "spend_eur": 28597980.0, "rework_rate": 0.1884, "payment_block_rate": 0.225, "maverick_spend_eur": 40117.0, "median_pay_days": 70.4365}, {"spend_area": "Pigments & Colorants", "items": 2590, "spend_eur": 26685764.0, "rework_rate": 0.2529, "payment_block_rate": 0.2568, "maverick_spend_eur": 107430.0, "median_pay_days": 63.7562}, {"spend_area": "(blank)", "items": 3242, "spend_eur": 24736657.0, "rework_rate": 0.4624, "payment_block_rate": 0.1789, "maverick_spend_eur": 148758.0, "median_pay_days": 56.55}, {"spend_area": "Others", "items": 2616, "spend_eur": 18588978.0, "rework_rate": 0.2305, "payment_block_rate": 0.1556, "maverick_spend_eur": 5741405.0, "median_pay_days": 50.4229}, {"spend_area": "CAPEX & SOCS", "items": 6749, "spend_eur": 13245849.0, "rework_rate": 0.1406, "payment_block_rate": 0.2353, "maverick_spend_eur": 1357875.0, "median_pay_days": 23.5472}, {"spend_area": "Workforce Services", "items": 127, "spend_eur": 8486186.0, "rework_rate": 0.4488, "payment_block_rate": 0.1732, "maverick_spend_eur": 585658.0, "median_pay_days": 44.7389}, {"spend_area": "Commodity Resins", "items": 409, "spend_eur": 6847822.0, "rework_rate": 0.2934, "payment_block_rate": 0.176, "maverick_spend_eur": 51335.0, "median_pay_days": 61.7097}, {"spend_area": "Real Estate", "items": 406, "spend_eur": 4309661.0, "rework_rate": 1.0, "payment_block_rate": 0.0, "maverick_spend_eur": 2766233.0, "median_pay_days": 18.6688}, {"spend_area": "Enterprise Services", "items": 598, "spend_eur": 3836694.0, "rework_rate": 0.2191, "payment_block_rate": 0.1137, "maverick_spend_eur": 1649143.0, "median_pay_days": 53.55}], "CHECK": 4092017.673370074};
+const SL = [
+  ["cost_per_manual_touch_eur", 4, 30, 0.5, v => "€" + v.toFixed(v % 1 ? 1 : 0)],
+  ["invoice_automation_share", 0, 0.9, 0.05, pc],
+  ["maverick_price_leakage", 0, 0.15, 0.005, v => (v * 100).toFixed(1) + "%"],
+  ["maverick_preventable_share", 0, 1, 0.05, pc],
+  ["rework_reduction", 0, 0.8, 0.05, pc],
+  ["payment_block_reduction", 0, 0.9, 0.05, pc],
+  ["discount_eligible_spend_share", 0, 0.3, 0.01, pc],
+];
+function pc(v) { return Math.round(v * 100) + "%"; }
+function eur(v) { return v >= 1e6 ? "€" + (v / 1e6).toFixed(2) + "M" : "€" + Math.round(v / 1e3) + "k"; }
+function eurS(v) { return Math.abs(v) >= 1e6 ? "€" + (v / 1e6).toFixed(1) + "M" : "€" + Math.round(v / 1e3) + "k"; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+let scen = "base";
+const A = {};
+const terms = document.getElementById("terms");
+
+function setScenario(s) {
+  scen = s;
+  for (const k in D.A) A[k] = D.A[k][s];
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === s));
+  SL.forEach(([k]) => { const el = document.getElementById("in-" + k); el.value = A[k]; });
+  update();
+}
+
+function value(a, t) {
+  const B = D.B, p = D.PAY[t], c = a.cost_per_manual_touch_eur;
+  const out = {};
+  out.rework = B.rework_touches * c * a.rework_reduction;
+  out.payment_blocks = B.payment_block_removals_manual * c * a.payment_block_reduction;
+  out.invoice_automation = B.invoices_recorded_manual * c * a.invoice_automation_share;
+  out.maverick = B.maverick_spend_eur * a.maverick_price_leakage * a.maverick_preventable_share;
+  const pulled = Math.max(p.avg_pay_days_after_window_vw - a.discount_window_days, 0);
+  const net = a.discount_rate - a.cost_of_capital * pulled / 365;
+  const gap = Math.max(a.discount_target_capture - p.discount_window_capture_value, 0);
+  out.discounts = p.paid_spend * a.discount_eligible_spend_share * gap * Math.max(net, 0);
+  const cash = p.early_value_days / 365 * a.wc_capture_share * (1 - a.discount_eligible_spend_share);
+  out.working_capital = cash * a.cost_of_capital;
+  out.late_payments = p.late_value_days / 365 * a.late_interest_rate * a.late_interest_claim_rate * a.late_payment_reduction;
+  return { out, cash };
+}
+
+function bizcase(annual) {
+  const bc = D.BC; let cum = -bc.one_time_cost_eur, npv = -bc.one_time_cost_eur, pay = null, ben = 0;
+  bc.ramp_up.forEach((r, i) => {
+    const net = annual * r - bc.annual_run_cost_eur, prev = cum; cum += net; ben += annual * r;
+    if (pay === null && cum >= 0 && net > 0) pay = 12 * (i + (-prev) / net);
+    npv += net / (1 + bc.discount_rate) ** (i + 1);
+  });
+  const cost = bc.one_time_cost_eur + bc.annual_run_cost_eur * bc.ramp_up.length;
+  return { npv, roi: (ben - cost) / cost, pay };
+}
+
+function update() {
+  const t = +terms.value;
+  const { out, cash } = value(A, t);
+  const total = Object.values(out).reduce((s, v) => s + v, 0);
+  document.getElementById("total").textContent = eur(total);
+  document.getElementById("mtot").textContent = eur(total);
+  document.getElementById("pct").textContent = "per year · " + (total / D.B.spend_eur * 100).toFixed(2) + "% of spend";
+  document.getElementById("headline").textContent = "Purchase-to-pay fixes are worth " + eurS(total) + " a year";
+  const max = Math.max(3e6, ...Object.values(out));
+  const rows = D.LEVERS.map(([k, n]) => [k, n, out[k]]).sort((a, b) => b[2] - a[2]);
+  document.getElementById("bars").innerHTML = rows.map(([k, n, v]) =>
+    `<li><span class="nm">${esc(n)}</span><span class="tr"><span class="fill" style="width:${(v / max * 100).toFixed(1)}%"></span></span><span class="v">${eur(v)}</span></li>`).join("");
+  const b = bizcase(total);
+  document.getElementById("bc").innerHTML = [
+    [b.pay === null ? "> 36 mo" : b.pay.toFixed(1) + " mo", "Payback"],
+    [eurS(b.npv), "3-year NPV"],
+    [Math.round(b.roi * 100) + "%", "3-year ROI"],
+    [eurS(cash), "One-time cash release"],
+  ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  SL.forEach(([k, , , , f]) => { document.getElementById("out-" + k).textContent = f(A[k]); });
+  const p = D.PAY[t];
+  document.getElementById("payhead").textContent = Math.round(p.late_rate_value * 100) + "% of invoice value is paid after day " + t;
+  drawPay();
+}
+
+document.getElementById("sliders").innerHTML = SL.map(([k, mn, mx, st]) =>
+  `<div class="sl"><label for="in-${k}"><span>${esc(D.LABEL[k])}</span><output id="out-${k}"></output></label><input type="range" id="in-${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join("");
+SL.forEach(([k]) => document.getElementById("in-" + k).addEventListener("input", e => {
+  A[k] = +e.target.value; document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", "false")); update();
+}));
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setScenario(b.dataset.s)));
+document.getElementById("reset").addEventListener("click", () => { terms.value = "60"; setScenario("base"); });
+terms.addEventListener("change", update);
+
+const B = D.B;
+document.getElementById("kpis").innerHTML = [
+  [(B.spend_eur / 1e6).toFixed(0) + "M", "€ spend in scope, " + B.items.toLocaleString("en") + " items"],
+  [Math.round(B.automation_rate * 100) + "%", "of internal activities run by batch jobs"],
+  [Math.round(B.invoice_automation_rate * 100) + "%", "of invoices recorded automatically"],
+  [Math.round(B.clean_case_rate * 100) + "%", "of items with no rework and no payment block"],
+  [Math.round(B.median_throughput_days) + " days", "median PO-to-payment time"],
+  [B.variants.toLocaleString("en"), "process variants"],
+].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+
+document.querySelector("#hot tbody").innerHTML = D.HOT.map(r =>
+  `<tr><td>${esc(r.spend_area)}</td><td>€${(r.spend_eur / 1e6).toFixed(1)}M</td><td>${Math.round(r.rework_rate * 100)}%</td><td>${Math.round(r.payment_block_rate * 100)}%</td><td class="${r.maverick_spend_eur > 1e6 ? "hi" : ""}">€${(r.maverick_spend_eur / 1e6).toFixed(1)}M</td></tr>`).join("");
+
+const svg = document.getElementById("paysvg"), fig = document.getElementById("payfig"), tip = document.getElementById("tip");
+function drawPay() {
+  const W = svg.clientWidth, H = svg.clientHeight, m = { l: 52, r: 10, t: 14, b: 34 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = D.HIST.length, mx = Math.max(...D.HIST);
+  const top = Math.ceil(mx / 2e7) * 2e7, t = +terms.value, bw = iw / n;
+  const x = d => m.l + d / 150 * iw, y = v => m.t + ih - v / top * ih;
+  let s = "";
+  for (let v = 0; v <= top; v += 2e7) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">€${v / 1e6}M</text>`;
+  D.HIST.forEach((v, i) => {
+    const late = i * 5 >= t;
+    s += `<rect data-i="${i}" x="${x(i * 5) + 1}" y="${y(v)}" width="${Math.max(bw - 2, 1)}" height="${m.t + ih - y(v)}" fill="var(--${late ? "claret" : "teal"})"/>`;
+  });
+  const step = W < 520 ? 30 : 15;
+  for (let d = 0; d <= 150; d += step) s += `<text x="${x(d)}" y="${H - 12}" text-anchor="middle">${d}</text>`;
+  s += `<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${x(t) + 6}" y="${m.t + 12}" style="fill:var(--ink)">Net ${t}</text>`;
+  s += `<text x="${W - m.r}" y="${H - 12}" text-anchor="end">${W < 520 ? "" : "days"}</text>`;
+  svg.innerHTML = s;
+}
+svg.addEventListener("pointermove", e => {
+  const r = e.target.closest("rect"); if (!r) { tip.style.opacity = 0; return; }
+  const i = +r.dataset.i, fb = fig.getBoundingClientRect();
+  tip.textContent = `${i * 5}–${i * 5 + 5} days: €${(D.HIST[i] / 1e6).toFixed(1)}M`;
+  tip.style.left = Math.min(e.clientX - fb.left + 12, fb.width - 150) + "px"; tip.style.top = (e.clientY - fb.top - 30) + "px"; tip.style.opacity = 1;
+});
+svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; });
+const ro = new ResizeObserver(drawPay); ro.observe(svg);
+
+setScenario("base");
+window.__check = () => { const v = value(Object.fromEntries(Object.keys(D.A).map(k => [k, D.A[k].base])), 60); return [Object.values(v.out).reduce((s, x) => s + x, 0), D.CHECK]; };
+}
+</script>
+</body>
+</html>
