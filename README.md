@@ -1,6 +1,6 @@
 # Purchase-to-Pay Value Assessment: €4.1M a Year from Process Mining
 
-A process-mining **value assessment** of a real SAP purchase-to-pay process, run end to end the way a value engineering team would before a deal: discover the as-is process from the event log, baseline the KPIs, find and size the value levers, stress-test the assumptions, prioritise, and build the business case.
+A process-mining **value assessment** of a real SAP purchase-to-pay process: discover the as-is process from the event log, baseline the KPIs, find and size the value levers, stress-test the assumptions, prioritise, and build the business case.
 
 **Data:** [BPI Challenge 2019](https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1) is real, anonymised SAP purchasing data from a multinational coatings and paints company: 251,734 purchase-order items and 1.6M events.
 
